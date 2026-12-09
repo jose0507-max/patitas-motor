@@ -40,15 +40,21 @@ function formatoPesos(valor) {
 
 console.log('Historial de Lola (4 años):');
 let actual = cabeza;
-let costoTotal = 0;
 
 while (actual !== null) {
   const atencion = actual.dato;
   console.log(
     `${atencion.fecha} | ${atencion.motivo} | ${atencion.veterinario} | ${formatoPesos(atencion.costo)}`,
   );
-  costoTotal += atencion.costo;
   actual = actual.siguiente;
+}
+
+let nodoCosto = cabeza;
+let costoTotal = 0;
+
+while (nodoCosto !== null) {
+  costoTotal += nodoCosto.dato.costo;
+  nodoCosto = nodoCosto.siguiente;
 }
 
 console.log(`Costo total: ${formatoPesos(costoTotal)}`);
