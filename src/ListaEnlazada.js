@@ -1,4 +1,4 @@
-const Nodo = require('./Nodo');
+const Nodo = require("./Nodo");
 
 class ListaEnlazada {
   constructor() {
@@ -42,6 +42,59 @@ class ListaEnlazada {
       visitar(actual.dato);
       actual = actual.siguiente;
     }
+  }
+
+  aArreglo() {
+    const resultados = [];
+    let actual = this.cabeza;
+
+    while (actual !== null) {
+      resultados.push(actual.dato);
+      actual = actual.siguiente;
+    }
+
+    return resultados;
+  }
+
+  estaVacia() {
+    return this.cabeza === null;
+  }
+
+  buscarNodo(condicion) {
+    let actual = this.cabeza;
+
+    while (actual !== null) {
+      if (condicion(actual.dato)) {
+        return actual;
+      }
+      actual = actual.siguiente;
+    }
+
+    return null;
+  }
+
+  buscar(condicion) {
+    const nodo = this.buscarNodo(condicion);
+    return nodo === null ? null : nodo.dato;
+  }
+
+  insertarDespuesDe(condicion, dato) {
+    const referencia = this.buscarNodo(condicion);
+
+    if (referencia === null) {
+      return false;
+    }
+
+    const nuevo = new Nodo(dato);
+    nuevo.siguiente = referencia.siguiente;
+    referencia.siguiente = nuevo;
+
+    if (referencia === this.cola) {
+      this.cola = nuevo;
+    }
+
+    this.tamanio += 1;
+    return true;
   }
 }
 
