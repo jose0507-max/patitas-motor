@@ -107,3 +107,32 @@ En una lista no vacía, agregar al final actualiza siguiente en la cola y mueve
 cola. Agregar al inicio enlaza el nuevo nodo con la cabeza anterior y mueve
 cabeza. Ninguna operación recorre la lista, por eso ambas son O(1). Cuando la
 lista estaba vacía, ambas referencias se establecen al mismo nodo.
+
+MINIRETO 3: COMPLEJIDAD DE LAS OPERACIONES
+
+Sea n el número de nodos. La lista tiene referencias a cabeza y cola, y un
+contador tamanio.
+
+Operación                            Complejidad  Justificación
+agregarAlInicio(dato)                O(1)         Se crea un nodo y se reasigna cabeza.
+agregarAlFinal(dato)                 O(1)         Con cola se llega al último nodo sin recorrer. Sin cola sería O(n).
+estaVacia()                          O(1)         Compara cabeza con null.
+recorrer(visitar)                    O(n)         Visita cada nodo una vez (si visitar es O(1)).
+aArreglo()                           O(n)         Recorre todos los nodos y usa O(n) de memoria extra.
+buscarNodo / buscar                  O(n)         Peor caso: el dato está al final o no existe. Mejor caso: O(1), está en la cabeza.
+insertarDespuesDe(condicion, dato)   O(n)         Buscar el nodo de referencia cuesta O(n); reasignar los dos punteros es O(1).
+eliminarPrimero()                    O(1)         Se mueve cabeza al siguiente nodo.
+eliminarUltimo()                     O(n)         Hay que recorrer la lista hasta el penúltimo nodo.
+
+POR QUÉ ELIMINAR LA COLA REQUIERE RECORRER LA LISTA
+
+La referencia cola permite llegar al último nodo en O(1), pero eliminarlo exige
+modificar el nodo anterior. Cada nodo solo conoce a su siguiente, no a su
+anterior, así que desde la cola no se puede retroceder.
+
+Al eliminar el último nodo hay que hacer dos cosas:
+  1. penultimo.siguiente = null, para que la lista termine en el penúltimo.
+  2. cola = penultimo.
+
+La única forma de encontrar el penúltimo es partir desde cabeza y avanzar hasta
+el nodo cuyo siguiente sea la cola. Eso recorre n

@@ -5,12 +5,22 @@ DESCRIPCIÓN
 Ejercicio de listas simplemente enlazadas en JavaScript con Node.js y módulos
 CommonJS. El ejemplo registra las atenciones de Lola, una gata de 4 años.
 
+Además, un registro clínico guarda un historial (ListaEnlazada) por mascota
+usando un Map, donde la clave es el nombre de la mascota normalizado (sin
+espacios extra y en minúsculas) y el valor es su lista de atenciones.
+
 EJECUCIÓN
+
 Desde la raíz del proyecto, ejecutar: node pruebas/nodos.js
 
 El script crea y enlaza manualmente tres nodos, recorre el historial, calcula el
 costo total y muestra el efecto de perder un enlace. También comprueba las
 inserciones al inicio y al final y el recorrido de ListaEnlazada.
+
+Para probar el registro por mascota, ejecutar: node pruebas/lista.js
+
+El script registra atenciones de varias mascotas, recorre todos los historiales
+con recorrerTodo y muestra el total de atenciones por mascota.
 
 ESTRUCTURA
 
@@ -20,8 +30,30 @@ src/Nodo.js
 src/ListaEnlazada.js
   Lista con cabeza, cola, tamaño, inserciones O(1) y recorrido.
 
+src/RegistroClinico.js
+  Registro con un Map: clave = nombre de la mascota, valor = su ListaEnlazada.
+  Incluye registrarAtencion y recorrerTodo.
+
 pruebas/nodos.js
   Ejemplo ejecutable y comprobaciones.
 
+pruebas/lista.js
+  Ejemplo ejecutable del registro por mascota.
+
 bitacora.md
   Diagramas y explicación de las referencias.
+
+COMPLEJIDAD
+
+agregarAlInicio(dato)                O(1)  Solo se crea un nodo y se reasigna cabeza.
+agregarAlFinal(dato)                 O(1)  Gracias a cola, se llega al último nodo sin recorrer. Sin cola sería O(n).
+estaVacia()                          O(1)  Compara cabeza con null.
+recorrer(visitar)                    O(n)  Visita cada nodo una vez (suponiendo que visitar es O(1)).
+aArreglo()                           O(n)  Recorre todos los nodos. También usa O(n) de memoria extra por el arreglo.
+buscarNodo / buscar                  O(n)  En el peor caso el dato está al final o no existe. En el mejor caso es O(1) (está en la cabeza).
+insertarDespuesDe(condicion, dato)   O(n)  Buscar el nodo de referencia cuesta O(n); la inserción en sí (reasignar dos punteros) es O(1).
+eliminarPrimero()                    O(1)  Se mueve cabeza al siguiente nodo.
+eliminarUltimo()                     O(n)  Hay que recorrer la lista para llegar al penúltimo nodo.
+registrarAtencion(mascota, atencion) O(1)  Buscar o crear la lista en el Map es O(1) promedio y agregarAlFinal es O(1).
+recorrerTodo(visitar)                O(m + n)  Visita las m mascotas del Map y las n atenciones en total.
+tamanio (por mascota)                O(1)  El contador ya está calculado en cada lista.

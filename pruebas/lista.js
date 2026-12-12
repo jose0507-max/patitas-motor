@@ -30,4 +30,4 @@ lista.insertarDespuesDe(
 for (const r of lista.aArreglo()) {
   console.log(r);
 }
-console.log("Tamaño:", lista.tamanio);       // 4
+console.log("Tamaño:", lista.tamanio); 
