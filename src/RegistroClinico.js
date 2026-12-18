@@ -13,6 +13,10 @@ class RegistroClinico {
     }
 
     eliminarAtencion(mascota, condicion) {
+        if (typeof condicion !== "function") {
+            throw new TypeError("La condición de eliminación debe ser una función.");
+        }
+
         const clave = this._normalizarMascota(mascota);
         const historial = this.historiales.get(clave);
         if (!historial) {

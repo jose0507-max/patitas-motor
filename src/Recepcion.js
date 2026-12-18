@@ -24,9 +24,14 @@ class Recepcion {
 
     llamarSiguiente() {
         if (this.urgencias.tamanioCola() > 0) {
-            return this.urgencias.eliminarPrimero();
+            return this.urgencias.desencolar();
         }
-        return this.generales.eliminarPrimero();
+        if (this.generales.tamanioCola() > 0) {
+            return this.generales.desencolar();
+        }
+
+        console.log("Sala vacía: no hay turnos para llamar.");
+        return null;
     }
 }
 

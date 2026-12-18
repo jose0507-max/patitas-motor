@@ -84,3 +84,11 @@ DESHACER Y REHACER
 
 Ejecutar `node pruebas/editor.js` para probar la pila LIFO y las acciones
 reversibles del historial clínico.
+
+MOTOR V0.2
+
+La simulación integra recepción FIFO con prioridad de urgencias, registro de
+cada atención terminada en su historial clínico y corrección de un registro
+equivocado mediante deshacer. Al final imprime el reporte de la mañana y los
+historiales actualizados. Ejecutar `node src/simulacion.js`; para validar la
+integración y el caso de sala vacía, ejecutar `node pruebas/simulacion.js`.

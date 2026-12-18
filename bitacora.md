@@ -303,3 +303,54 @@ contenido de ambas pilas después de cada paso y el estado del historial. Tambi�
 prueba el borrado sin coincidencia y que deshacer/rehacer vacíos no arrojan
 errores. La lista enlazada conserva cabeza, cola, tamaño y el orden exacto al
 restaurar o volver a eliminar una atención.
+
+VERSIÓN V0.2: SIMULACIÓN INTEGRADA
+
+La mañana del sábado 19/12/2026 añade a Simba, una urgencia que llega a las
+08:50. El consultorio está atendiendo a Milo cuando llega; por eso Simba espera
+hasta las 09:15 y se atiende antes que Toby, que ya esperaba en generales.
+Cada atención se registra en el historial al terminar, mediante Editor.
+
+TRAZA DEL ERROR CORREGIDO
+
+A las 09:27, al terminar Simba, la simulación agrega temporalmente su atención
+al historial de Coco. Detecta que el nombre de destino no coincide, deshace
+esa acción con Editor y registra la atención en Simba. El historial incorrecto
+queda vacío y al cierre Coco conserva solo su propia atención. El cierre
+verifica que existen exactamente siete atenciones registradas.
+
+REPORTE DE LA MAÑANA
+
+Orden  Mascota  Tipo       Llegada  Inicio  Fin    Espera
+1      Nala     urgencia   08:00    08:00   08:20  0 min
+2      Luna     urgencia   08:10    08:20   08:35  10 min
+3      Kira     urgencia   08:25    08:35   08:45  10 min
+4      Milo     general    08:05    08:45   09:15  40 min
+5      Simba    urgencia   08:50    09:15   09:27  25 min
+6      Toby     general    08:15    09:27   09:47  72 min
+7      Coco     general    08:30    09:47   10:12  77 min
+
+Promedio de urgencias = (0 + 10 + 10 + 25) / 4 = 11,25 minutos.
+Promedio de generales = (40 + 72 + 77) / 3 = 63 minutos.
+
+ESTRUCTURAS DEL MOTOR
+
+Estructura       Principio                 Uso en Patitas                              Operaciones principales
+Nodo             Enlace secuencial         Enlaza cada elemento con el siguiente       Crear/enlazar: O(1)
+ListaEnlazada    Secuencial                 Historial cronológico por mascota            Agregar extremos: O(1); buscar/eliminar/insertar por índice: O(n); recorrer: O(n)
+Cola             FIFO                      Espera de urgencias y de generales            Encolar/desencolar/frente/tamaño: O(1)
+Recepcion        FIFO con prioridad        Registra llegadas y llama urgencias primero    Registrar/llamar siguiente: O(1)
+Pila             LIFO                      Guarda acciones de deshacer y rehacer          Apilar/desapilar/tope/vacía/tamaño: O(1)
+RegistroClinico  Map + secuencial          Agrupa historiales enlazados por mascota        Buscar historial: O(1) promedio; agregar: O(1); eliminar por condición: O(n); recorrer: O(m + n)
+Editor           Acciones LIFO reversibles  Coordina historial y las dos pilas             Agregar: O(1); eliminar/deshacer/rehacer: O(n) por búsqueda o posición en la lista
+
+En la fila de RegistroClinico, m es el número de mascotas y n el total de
+atenciones. La recepción consulta el tamaño de las dos colas para elegir la
+prioridad; no mueve ni adelanta turnos futuros. Si ambas están vacías,
+llamarSiguiente informa que la sala está vacía y devuelve null sin fallar.
+
+VALIDACIÓN V0.2
+
+`node src/simulacion.js` muestra llegadas, inicios, finales, esperas, promedios
+y los historiales finales. `node pruebas/simulacion.js` comprueba las siete
+atenciones, el registro corregido y la llamada segura con las colas vacías.

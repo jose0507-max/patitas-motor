@@ -9,8 +9,8 @@ class Cola{
         this.lista.agregarAlFinal(dato);
     }
 
-    desencolar(dato){
-        this.eliminarPrimero();
+    desencolar() {
+        return this.eliminarPrimero();
     }
 
     eliminarPrimero(){
