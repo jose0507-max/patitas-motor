@@ -504,3 +504,49 @@ DECISIÓN PARA EL MOTOR
 `node pruebas/lista_recursiva.js` repite las comparaciones de Lola, Toby y Mía,
 verifica una lista vacía y registra el RangeError reproducible con 100.000
 nodos.
+
+MINIRETO 12: CIERRE DE PATITAS MOTOR V1.0
+
+RESUMEN DE LOS DOCE MINIRETOS
+
+| MiniReto | Aporte | Estructura elegida y motivo |
+|---:|---|---|
+| 1 | Crear y enlazar nodos | Nodo, unidad básica enlazada. |
+| 2 | Guardar atenciones de una mascota | Lista enlazada con cabeza y cola para insertar al final en O(1). |
+| 3 | Buscar, insertar y corregir atenciones | Lista enlazada para editar nodos sin mover arreglos. |
+| 4 | Mantener historiales de varias mascotas | Map de nombre normalizado a lista por mascota. |
+| 5 | Ordenar una sala de espera | Cola FIFO para respetar el orden de llegada. |
+| 6 | Atender urgencias primero | Dos colas FIFO, una por prioridad, más simulación por tiempo. |
+| 7 | Deshacer y rehacer cambios | Dos pilas LIFO para revertir y reaplicar la última acción. |
+| 8 | Integrar recepción e historiales | Cola, lista y editor conectados en la jornada. |
+| 9 | Representar servicios por niveles | Árbol de objetos y recursión para recorrer categorías. |
+| 10 | Buscar rutas y calcular paquetes | Recursión con retorno temprano y acumulación de precios. |
+| 11 | Comparar recorridos recursivos | Lista enlazada con versiones iterativas y recursivas. |
+| 12 | Entregar el motor como producto | Módulos organizados, demo, pruebas y documentación. |
+
+DECISIONES DE IMPLEMENTACIÓN
+
+- Nodo y lista enlazada conservan los historiales secuenciales; la referencia
+  a la cola hace que agregar una atención al final sea O(1).
+- Un Map localiza el historial de cada mascota en O(1) promedio. La lista
+  mantiene las atenciones ordenadas y permite editar el historial.
+- Recepción conserva dos colas FIFO independientes: se respeta la llegada
+  dentro de cada prioridad y las urgencias se eligen antes que las generales.
+- El editor usa una pila de deshacer y otra de rehacer. Cuando se registra una
+  acción nueva, se elimina la posibilidad de rehacer una rama anterior.
+- El catálogo anidado se recorre recursivamente porque sus categorías tienen
+  la misma forma en cada nivel. Las funciones devuelven un resultado al
+  encontrar el primer servicio, sin seguir recorriendo ramas innecesarias.
+- Las funciones recursivas de la lista sirven para demostrar la pila de
+  llamadas, pero se mantienen las versiones iterativas como opción oficial
+  para recorridos extensos: la recursión usa O(n) de pila y puede desbordarse.
+- La demo final coordina cinco partes sin ejecutar los módulos de demostración
+  al importarlos. Las pruebas finales comprueban casos normales y vacíos, la
+  prioridad, el historial y la simulación integrada.
+
+VERIFICACIÓN DEL PRODUCTO
+
+Los comandos de entrega son `node demo.js` y `node pruebas/todo.js`. El primero
+presenta catálogo, mañana, corrección, historiales y búsqueda de paquete; el
+segundo informa `OK` o `FALLA` en cada grupo y falla con código de salida
+distinto de cero si alguna aserción no se cumple.

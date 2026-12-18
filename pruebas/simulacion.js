@@ -1,7 +1,7 @@
 const assert = require("node:assert/strict");
-const Cola = require("../src/Cola");
-const Recepcion = require("../src/Recepcion");
-const { simularJornada, turnos } = require("../src/simulacion");
+const Cola = require("../src/estructuras/Cola");
+const Recepcion = require("../src/dominio/Recepcion");
+const { simularJornada, turnos } = require("../src/dominio/simulacion");
 
 const cola = new Cola();
 const primerTurno = { mascota: "Primero" };

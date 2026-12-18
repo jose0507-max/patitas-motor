@@ -5,3 +5,5 @@ class Turno{
         this.horaLlegada = horaLlegada;
     }
 }
+
+module.exports = Turno;

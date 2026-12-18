@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
-const Nodo = require('../src/Nodo');
-const ListaEnlazada = require('../src/ListaEnlazada');
+const Nodo = require('../src/estructuras/Nodo');
+const ListaEnlazada = require('../src/estructuras/ListaEnlazada');
 
 const vacunacion = {
   fecha: '02/02',

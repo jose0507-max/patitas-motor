@@ -2,6 +2,8 @@ const Recepcion = require("./Recepcion");
 const RegistroClinico = require("./RegistroClinico");
 const Editor = require("./Editor");
 
+const loggerPorDefecto = (mensaje) => console.log(mensaje);
+
 const turnos = [
     { mascota: "Nala", tipo: "urgencia", horaLlegada: "08:00", duracionMinutos: 20 },
     { mascota: "Milo", tipo: "general", horaLlegada: "08:05", duracionMinutos: 30 },
@@ -33,11 +35,11 @@ function desdeMinutos(minutos) {
     return `${String(horas).padStart(2, "0")}:${String(minutosDeLaHora).padStart(2, "0")}`;
 }
 
-function logAt(hora, mensaje) {
-    console.log(`[${desdeMinutos(hora)}] ${mensaje}`);
+function logAt(hora, mensaje, log = loggerPorDefecto) {
+    log(`[${desdeMinutos(hora)}] ${mensaje}`);
 }
 
-function registrarAtencionTerminada(turno, horaFin, editor, registro) {
+function registrarAtencionTerminada(turno, horaFin, editor, registro, log, logCorreccion) {
     const atencionClinica = {
         fecha: "2026-12-19",
         motivo: turno.tipo === "urgencia" ? "Atención de urgencia" : "Consulta general",
@@ -60,21 +62,25 @@ function registrarAtencionTerminada(turno, horaFin, editor, registro) {
             throw new Error("No se encontró la atención registrada en la mascota equivocada.");
         }
 
-        logAt(horaFin, `Error detectado: Simba quedó registrado en ${mascotaEquivocada}; se deshace.`);
+        logAt(
+            horaFin,
+            `Error detectado: Simba quedó registrado en ${mascotaEquivocada}; se deshace.`,
+            logCorreccion,
+        );
         if (!editor.deshacer()) {
             throw new Error("No se pudo deshacer el registro incorrecto.");
         }
         if (historialIncorrecto.buscar((atencion) => atencion === atencionClinica) !== null) {
             throw new Error("El registro incorrecto permaneció en el historial de Coco.");
         }
-        logAt(horaFin, "Corrección aplicada; se registra la atención de Simba.");
+        logAt(horaFin, "Corrección aplicada; se registra la atención de Simba.", logCorreccion);
     }
 
     editor.agregar(turno.mascota, atencionClinica);
 }
 
-function simularJornada(atenciones) {
-    const recepcion = new Recepcion();
+function simularJornada(atenciones, { log = loggerPorDefecto, logCorreccion = log } = {}) {
+    const recepcion = new Recepcion(log);
     const registro = new RegistroClinico();
     const editor = new Editor(registro);
     const llegadas = atenciones
@@ -95,7 +101,7 @@ function simularJornada(atenciones) {
         while (indiceLlegada < llegadas.length && llegadas[indiceLlegada].llegada <= reloj) {
             const turno = llegadas[indiceLlegada];
             recepcion.registrarLlegada(turno);
-            logAt(turno.llegada, `Llega ${turno.mascota} (${turno.tipo}).`);
+            logAt(turno.llegada, `Llega ${turno.mascota} (${turno.tipo}).`, log);
             indiceLlegada += 1;
         }
 
@@ -103,8 +109,15 @@ function simularJornada(atenciones) {
             || llegadas[indiceLlegada].llegada >= atencionActiva.fin)) {
             reloj = atencionActiva.fin;
             atencionActiva.turno.horaFin = desdeMinutos(reloj);
-            logAt(reloj, `Termina la atención de ${atencionActiva.turno.mascota}.`);
-            registrarAtencionTerminada(atencionActiva.turno, reloj, editor, registro);
+            logAt(reloj, `Termina la atención de ${atencionActiva.turno.mascota}.`, log);
+            registrarAtencionTerminada(
+                atencionActiva.turno,
+                reloj,
+                editor,
+                registro,
+                log,
+                logCorreccion,
+            );
             atencionActiva = null;
         }
 
@@ -118,7 +131,7 @@ function simularJornada(atenciones) {
                     turno,
                     fin: reloj + turno.duracionMinutos,
                 };
-                logAt(reloj, `Inicia ${turno.mascota} (${turno.tipo}).`);
+                logAt(reloj, `Inicia ${turno.mascota} (${turno.tipo}).`, log);
             } else if (indiceLlegada < llegadas.length) {
                 reloj = llegadas[indiceLlegada].llegada;
             }
@@ -128,14 +141,14 @@ function simularJornada(atenciones) {
         }
     }
 
-    return { resultados, registro };
+    return { resultados, registro, editor };
 }
 
 function simular(atenciones) {
     return simularJornada(atenciones).resultados;
 }
 
-function mostrarResultados({ resultados, registro }) {
+function mostrarReporte(resultados) {
     console.log("\nRESUMEN DE ATENCIONES");
     console.table(resultados.map(({ mascota, tipo, horaLlegada, horaAtencion, horaFin, minutosEspera }) => ({
         mascota,
@@ -153,7 +166,9 @@ function mostrarResultados({ resultados, registro }) {
             : grupo.reduce((total, turno) => total + turno.minutosEspera, 0) / grupo.length;
         console.log(`Espera promedio ${tipo === "urgencia" ? "urgencias" : "generales"}: ${promedio.toFixed(2)} minutos`);
     }
+}
 
+function mostrarHistoriales(registro) {
     console.log("\nHISTORIALES CLÍNICOS ACTUALIZADOS");
     for (const [mascota, historial] of registro.historiales) {
         if (historial.estaVacia()) {
@@ -165,8 +180,21 @@ function mostrarResultados({ resultados, registro }) {
     }
 }
 
+function mostrarResultados({ resultados, registro }) {
+    mostrarReporte(resultados);
+    mostrarHistoriales(registro);
+}
+
 if (require.main === module) {
     mostrarResultados(simularJornada(turnos));
 }
 
-module.exports = { logAt, mostrarResultados, simular, simularJornada, turnos };
+module.exports = {
+    logAt,
+    mostrarHistoriales,
+    mostrarReporte,
+    mostrarResultados,
+    simular,
+    simularJornada,
+    turnos,
+};

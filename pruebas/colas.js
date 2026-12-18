@@ -1,5 +1,5 @@
-const Turno = require('../src/Turno')
-const Cola = require('../src/Cola')
+const Turno = require('../src/dominio/Turno')
+const Cola = require('../src/estructuras/Cola')
 
 
 const turno1 = new Turno("Andromeda", "Jose", "3:40", "Vacunacion");

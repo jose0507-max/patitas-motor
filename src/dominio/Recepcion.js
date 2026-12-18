@@ -1,9 +1,10 @@
-const Cola = require("./Cola");
+const Cola = require("../estructuras/Cola");
 
 class Recepcion {
-    constructor() {
+    constructor(log = (mensaje) => console.log(mensaje)) {
         this.urgencias = new Cola();
         this.generales = new Cola();
+        this.log = log;
     }
 
     registrarLlegada(turno) {
@@ -30,7 +31,7 @@ class Recepcion {
             return this.generales.desencolar();
         }
 
-        console.log("Sala vacía: no hay turnos para llamar.");
+        this.log("Sala vacía: no hay turnos para llamar.");
         return null;
     }
 }

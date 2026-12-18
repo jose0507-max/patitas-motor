@@ -1,7 +1,7 @@
 const assert = require("node:assert/strict");
-const Editor = require("../src/Editor");
-const Pila = require("../src/Pila");
-const RegistroClinico = require("../src/RegistroClinico");
+const Editor = require("../src/dominio/Editor");
+const Pila = require("../src/estructuras/Pila");
+const RegistroClinico = require("../src/dominio/RegistroClinico");
 
 const pila = new Pila();
 assert.equal(pila.estaVacia(), true);

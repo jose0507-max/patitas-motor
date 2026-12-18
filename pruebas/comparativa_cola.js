@@ -1,14 +1,7 @@
 const assert = require("node:assert/strict");
-const fs = require("node:fs");
-const path = require("node:path");
 const { performance } = require("node:perf_hooks");
-const vm = require("node:vm");
-const Cola = require("../src/Cola");
-
-// Cargar la clase Turno sin modificar src/Turno.js
-const rutaTurno = path.join(__dirname, "../src/Turno.js");
-const codigoTurno = fs.readFileSync(rutaTurno, "utf8");
-const Turno = vm.runInNewContext(`${codigoTurno}\nTurno;`, {}, { filename: rutaTurno });
+const Cola = require("../src/estructuras/Cola");
+const Turno = require("../src/dominio/Turno");
 
 const CANTIDAD = 100_000;
 const turnos = Array.from(

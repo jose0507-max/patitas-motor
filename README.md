@@ -1,120 +1,104 @@
-PATITAS: HISTORIAL DE ATENCIONES
+# Patitas Motor v1.0
 
-DESCRIPCIÓN
+Motor educativo de una clínica veterinaria, construido con JavaScript y Node.js.
+Integra historiales clínicos, recepción con prioridad de urgencias, acciones de
+deshacer/rehacer y un catálogo de servicios jerárquico.
 
-Ejercicio de listas simplemente enlazadas en JavaScript con Node.js y módulos
-CommonJS. El ejemplo registra las atenciones de Lola, una gata de 4 años.
+## Requisitos y ejecución
 
-Además, un registro clínico guarda un historial (ListaEnlazada) por mascota
-usando un Map, donde la clave es el nombre de la mascota normalizado (sin
-espacios extra y en minúsculas) y el valor es su lista de atenciones.
+Se requiere Node.js 18 o posterior. El proyecto usa módulos CommonJS y no
+necesita instalar dependencias.
 
-EJECUCIÓN
+Desde la raíz del repositorio:
 
-Desde la raíz del proyecto, ejecutar: node pruebas/nodos.js
+```bash
+node demo.js
+node pruebas/todo.js
+```
 
-El script crea y enlaza manualmente tres nodos, recorre el historial, calcula el
-costo total y muestra el efecto de perder un enlace. También comprueba las
-inserciones al inicio y al final y el recorrido de ListaEnlazada.
+La demostración presenta cinco secciones: catálogo, simulación de la mañana,
+corrección con deshacer/rehacer, historiales finales y búsqueda con ruta y
+precio de paquete. La prueba final muestra `OK` o `FALLA` para cada grupo y
+termina con código de error si alguna comprobación falla.
 
-Para probar el registro por mascota, ejecutar: node pruebas/lista.js
+También se conservan ejemplos específicos en `pruebas/`, como
+`node pruebas/lista_recursiva.js` y `node pruebas/catalogo.js`.
 
-El script registra atenciones de varias mascotas, recorre todos los historiales
-con recorrerTodo y muestra el total de atenciones por mascota.
+## Organización
 
-ESTRUCTURA
-
-src/Nodo.js
-  Nodo con dato y referencia siguiente.
-
-src/ListaEnlazada.js
-  Lista con cabeza, cola, tamaño, inserciones O(1), recorrido y operaciones
-  iterativas/recursivas de historial.
-
-src/RegistroClinico.js
-  Registro con un Map: clave = nombre de la mascota, valor = su ListaEnlazada.
-  Incluye registro, eliminación y restauración de atenciones.
-
-src/Pila.js
-  Pila LIFO enlazada, usada por el editor para deshacer y rehacer.
-
-src/Editor.js
-  Coordina las acciones sobre RegistroClinico con pilas de deshacer y rehacer.
-
-pruebas/nodos.js
-  Ejemplo ejecutable y comprobaciones.
-
-pruebas/lista.js
-  Ejemplo ejecutable del registro por mascota.
-
-pruebas/editor.js
-  Comprueba las operaciones de pila y la traza de deshacer/rehacer.
-
-pruebas/lista_recursiva.js
-  Compara las versiones iterativas y recursivas, incluido el límite de pila.
-
-src/catalogo.js
-  Catálogo original y ampliado, con funciones recursivas para contar, listar
-  y calcular la profundidad.
-
-pruebas/catalogo.js
-  Verifica el conteo, la profundidad y la sangría del catálogo anidado.
-
+```text
+demo.js
+src/
+  estructuras/
+    Nodo.js
+    ListaEnlazada.js
+    Cola.js
+    Pila.js
+  dominio/
+    RegistroClinico.js
+    Recepcion.js
+    Editor.js
+    Turno.js
+    catalogo.js
+    simulacion.js
+    reporte.js
+pruebas/
+  todo.js
 bitacora.md
-  Diagramas y explicación de las referencias.
+```
 
-COMPLEJIDAD
+## Estructuras en Patitas
 
-agregarAlInicio(dato)                O(1)  Solo se crea un nodo y se reasigna cabeza.
-agregarAlFinal(dato)                 O(1)  Gracias a cola, se llega al último nodo sin recorrer. Sin cola sería O(n).
-estaVacia()                          O(1)  Compara cabeza con null.
-recorrer(visitar)                    O(n)  Visita cada nodo una vez (suponiendo que visitar es O(1)).
-aArreglo()                           O(n)  Recorre todos los nodos. También usa O(n) de memoria extra por el arreglo.
-buscarNodo / buscar                  O(n)  En el peor caso el dato está al final o no existe. En el mejor caso es O(1) (está en la cabeza).
-insertarDespuesDe(condicion, dato)   O(n)  Buscar el nodo de referencia cuesta O(n); la inserción en sí (reasignar dos punteros) es O(1).
-insertarEn(indice, dato)             O(n)  Recorre hasta la posición; insertar en los extremos es O(1).
-eliminar(condicion)                  O(n)  Busca el primer dato que cumple la condición y lo desenlaza.
-eliminarEn(indice)                   O(n)  Recorre hasta el índice; desenlazar el nodo es O(1).
-eliminarPrimero()                    O(1)  Se mueve cabeza al siguiente nodo.
-eliminarUltimo()                     O(n)  Hay que recorrer la lista para llegar al penúltimo nodo.
-registrarAtencion(mascota, atencion) O(1)  Buscar o crear la lista en el Map es O(1) promedio y agregarAlFinal es O(1).
-recorrerTodo(visitar)                O(m + n)  Visita las m mascotas del Map y las n atenciones en total.
-tamanio (por mascota)                O(1)  El contador ya está calculado en cada lista.
+- **Nodo:** contiene un dato y el enlace al siguiente nodo.
+- **Lista enlazada:** conserva las atenciones en orden por mascota. La cabeza
+  y la cola permiten insertar al inicio o al final sin recorrer la lista.
+- **Cola FIFO:** conserva el orden de llegada. Recepción tiene dos colas y
+  atiende una urgencia antes que una consulta general disponible.
+- **Pila LIFO:** almacena acciones del editor. Una pila permite deshacer y la
+  otra rehacer; una acción nueva descarta la pila de rehacer.
+- **Map:** asocia el nombre normalizado de cada mascota con su historial.
+- **Árbol de objetos:** modela el catálogo y permite recorrer categorías,
+  buscar servicios, obtener su ruta y calcular paquetes.
 
-apilar / desapilar                   O(1)  Crean o retiran un nodo en el tope de la pila.
-verTope / estaVacia / tamanio         O(1)  Consultan el tope o el contador sin recorrer.
+La simulación agrega los turnos conforme llegan. Solo llama a una mascota que
+ya está en la sala, atiende una a la vez y registra la atención terminada en el
+historial correspondiente. Si se registra una atención en la mascota
+equivocada, el editor la deshace antes de guardar la correcta.
 
-SIMULACIÓN DE RECEPCIÓN
+## Complejidades
 
-Desde la raíz, ejecutar `node src/simulacion.js` para ver las llegadas,
-atenciones, esperas y promedios de urgencias y generales. El script usa dos
-instancias de Cola, definidas en `src/Recepcion.js`, y registra las llegadas
-conforme avanza el reloj; solo se atiende a mascotas que ya llegaron.
+`n` es el número de elementos de una lista, cola o pila; `P` es el número de
+mascotas, `A` el total de atenciones, `C` las categorías, `S` los servicios,
+`h` la profundidad máxima del catálogo y `k` los servicios devueltos.
+Las búsquedas del `Map` son O(1) en promedio. El espacio auxiliar excluye los
+datos que ya pertenecen a la estructura; las versiones recursivas sí incluyen
+la pila de llamadas.
 
-DESHACER Y REHACER
+| Estructura / componente | Operaciones principales | Tiempo | Memoria auxiliar |
+|---|---|---:|---:|
+| `Nodo` | Crear nodo, leer/enlazar `siguiente` | O(1) | O(1) por nodo |
+| `ListaEnlazada` | `estaVacia`, `tamanio` guardado, `agregarAlInicio`, `agregarAlFinal` | O(1) | O(1) por operación |
+| `ListaEnlazada` | `recorrer`, `buscar`, `buscarNodo`, `insertarDespuesDe`, `insertarEn`, `eliminar`, `eliminarEn`, `costoTotal` | O(n) peor caso | O(1), salvo arreglo de resultados |
+| `ListaEnlazada` | `aArreglo` | O(n) | O(n) por el arreglo devuelto |
+| `ListaEnlazada` | `tamanioRecursivo`, `costoTotalRecursivo`, `buscarRecursivo`, `imprimirAlReves` | O(n) | O(n) pila de llamadas |
+| `ListaEnlazada` | `imprimirAlRevesIterativo` | O(n) | O(n) por la pila auxiliar |
+| `Cola` | `encolar`, `desencolar`, `eliminarPrimero`, `verFrente`, `tamanioCola` | O(1) | O(1) por operación |
+| `Pila` | `apilar`, `desapilar`, `verTope`, `estaVacia`, `tamanio` | O(1) | O(1) por operación |
+| `RegistroClinico` | `registrarAtencion`, `tamanioHistorial` | O(1) promedio | O(1) adicional |
+| `RegistroClinico` | `eliminarAtencion`, `eliminarAtencionEn`, `insertarAtencion` | O(n) en el historial afectado | O(1) adicional |
+| `RegistroClinico` | `recorrerTodo` | O(P + A) | O(1) adicional |
+| `Recepcion` | `registrarLlegada`, `llamarSiguiente` | O(1) | O(1) adicional |
+| `Editor` | `agregar` | O(1) promedio | O(1) por acción guardada |
+| `Editor` | `eliminar`, `deshacer`, `rehacer` | O(n) peor caso, por la posición en la lista | O(1) adicional por acción; las pilas guardan el historial |
+| Catálogo | `contarServicios`, `listarCatalogo`, `profundidad`, `buscarServicio`, `rutaDeServicio`, `precioPaquete` | O(C + S) | O(h) por recursión |
+| Catálogo | `serviciosEnRango` | O(C + S) | O(h + k), incluye resultados |
 
-Ejecutar `node pruebas/editor.js` para probar la pila LIFO y las acciones
-reversibles del historial clínico.
+Las operaciones recursivas sobre la lista se conservan como ejercicio y para
+historiales pequeños; la versión iterativa oficial evita el desbordamiento de
+la pila de llamadas en historiales grandes. La medición de 100.000 nodos y su
+`RangeError` están registrados en la bitácora.
 
-OPERACIONES RECURSIVAS DE LA LISTA
+## Bitácora
 
-Ejecutar `node pruebas/lista_recursiva.js` para comparar tamaño, costo,
-búsqueda e impresión inversa con Lola, Toby y Mía. La prueba también genera
-100.000 nodos y captura el RangeError de la medición recursiva.
-
-CATÁLOGO RECURSIVO
-
-Ejecutar `node src/catalogo.js` para ver el catálogo original y la versión con
-Oftalmología. El mismo código recursivo cuenta los servicios, imprime los
-niveles y calcula la profundidad. Ejecutar `node pruebas/catalogo.js` para
-verificar ambos tamaños, la sangría, las búsquedas, rutas, paquetes y rangos.
-Las búsquedas devuelven el primer resultado; los límites de `serviciosEnRango`
-son estrictos (no incluyen min ni max).
-
-MOTOR V0.2
-
-La simulación integra recepción FIFO con prioridad de urgencias, registro de
-cada atención terminada en su historial clínico y corrección de un registro
-equivocado mediante deshacer. Al final imprime el reporte de la mañana y los
-historiales actualizados. Ejecutar `node src/simulacion.js`; para validar la
-integración y el caso de sala vacía, ejecutar `node pruebas/simulacion.js`.
+`bitacora.md` reúne los diagramas, cálculos manuales, trazas, comparaciones de
+complejidad, medición de recursión y resumen de los doce MiniRetos.
