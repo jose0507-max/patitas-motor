@@ -96,6 +96,90 @@ class ListaEnlazada {
     this.tamanio += 1;
     return true;
   }
+
+  insertarEn(indice, dato) {
+    if (!Number.isInteger(indice) || indice < 0 || indice > this.tamanio) {
+      throw new RangeError("El índice de inserción está fuera de rango.");
+    }
+
+    if (indice === 0) {
+      this.agregarAlInicio(dato);
+      return;
+    }
+    if (indice === this.tamanio) {
+      this.agregarAlFinal(dato);
+      return;
+    }
+
+    let anterior = this.cabeza;
+    for (let posicion = 1; posicion < indice; posicion += 1) {
+      anterior = anterior.siguiente;
+    }
+
+    const nuevo = new Nodo(dato);
+    nuevo.siguiente = anterior.siguiente;
+    anterior.siguiente = nuevo;
+    this.tamanio += 1;
+  }
+
+  eliminar(condicion) {
+    if (typeof condicion !== "function") {
+      throw new TypeError("La condición de eliminación debe ser una función.");
+    }
+
+    let anterior = null;
+    let actual = this.cabeza;
+    let indice = 0;
+
+    while (actual !== null) {
+      if (condicion(actual.dato)) {
+        if (anterior === null) {
+          this.cabeza = actual.siguiente;
+        } else {
+          anterior.siguiente = actual.siguiente;
+        }
+
+        if (actual === this.cola) {
+          this.cola = anterior;
+        }
+
+        this.tamanio -= 1;
+        return { dato: actual.dato, indice };
+      }
+
+      anterior = actual;
+      actual = actual.siguiente;
+      indice += 1;
+    }
+
+    return null;
+  }
+
+  eliminarEn(indice) {
+    if (!Number.isInteger(indice) || indice < 0 || indice >= this.tamanio) {
+      throw new RangeError("El índice de eliminación está fuera de rango.");
+    }
+
+    let anterior = null;
+    let actual = this.cabeza;
+    for (let posicion = 0; posicion < indice; posicion += 1) {
+      anterior = actual;
+      actual = actual.siguiente;
+    }
+
+    if (anterior === null) {
+      this.cabeza = actual.siguiente;
+    } else {
+      anterior.siguiente = actual.siguiente;
+    }
+
+    if (actual === this.cola) {
+      this.cola = anterior;
+    }
+
+    this.tamanio -= 1;
+    return actual.dato;
+  }
 }
 
 module.exports = ListaEnlazada;

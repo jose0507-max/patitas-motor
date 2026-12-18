@@ -264,3 +264,42 @@ COMPARACIÓN CON EL PROGRAMA
 Al ejecutar `node src/simulacion.js`, el orden, las horas de inicio, las
 esperas y ambos promedios coinciden con el cálculo manual. No se observó una
 discrepancia que requiriera documentar síntoma, hipótesis y corrección.
+
+MINIRETO 7: PILA Y DESHACER / REHACER
+
+IMPLEMENTACIÓN DE PILA
+
+Pila usa nodos enlazados, igual que ListaEnlazada. Apilar crea un nodo y lo
+conecta al tope; desapilar solo mueve el tope al siguiente nodo. Así,
+apilar, desapilar, verTope, estaVacia y tamanio son O(1) en el peor caso. Un
+arreglo sería más compacto, pero puede redimensionarse y copiar elementos al
+crecer; la lista enlazada evita ese costo variable. El tamaño se mantiene en
+un contador.
+
+TRAZA DE LAS ACCIONES
+
+En las pilas, el primer elemento mostrado es el fondo y el último es el tope.
+Las acciones se escriben como +A (agregar A) y -A (eliminar A). El historial
+corresponde a Lola.
+
+Paso  Acción             Historial    Pila deshacer (fondo -> tope)  Pila rehacer (fondo -> tope)
+1     Agregar A          [A]          [+A]                           []
+2     Agregar B          [A, B]       [+A, +B]                       []
+3     Eliminar A         [B]          [+A, +B, -A]                   []
+4     Deshacer           [A, B]       [+A, +B]                       [-A]
+5     Deshacer           [A]          [+A]                           [-A, +B]
+6     Rehacer            [A, B]       [+A, +B]                       [-A]
+7     Agregar C          [A, B, C]    [+A, +B, +C]                   []
+8     Rehacer            [A, B, C]    [+A, +B, +C]                   []
+
+En el paso 4 se restaura A en su posición original. El paso 5 deshace la
+agregación de B. El paso 6 la rehace. Agregar C en el paso 7 vacía rehacer,
+por lo que el paso 8 devuelve false y no cambia el historial.
+
+VERIFICACIÓN
+
+`node pruebas/editor.js` comprueba la secuencia completa, el orden LIFO, el
+contenido de ambas pilas después de cada paso y el estado del historial. También
+prueba el borrado sin coincidencia y que deshacer/rehacer vacíos no arrojan
+errores. La lista enlazada conserva cabeza, cola, tamaño y el orden exacto al
+restaurar o volver a eliminar una atención.
