@@ -70,6 +70,15 @@ assert.equal(vacia.buscarRecursivo(() => true), null);
 assert.deepEqual(imprimirCapturado(vacia, "imprimirAlReves"), []);
 assert.deepEqual(imprimirCapturado(vacia, "imprimirAlRevesIterativo"), []);
 
+const unNodo = new ListaEnlazada();
+const atencionUnica = { costo: 125 };
+unNodo.agregarAlFinal(atencionUnica);
+assert.equal(unNodo.tamanioRecursivo(), 1);
+assert.equal(unNodo.costoTotalRecursivo(), 125);
+assert.equal(unNodo.buscarRecursivo((atencion) => atencion === atencionUnica), atencionUnica);
+assert.deepEqual(imprimirCapturado(unNodo, "imprimirAlReves"), [atencionUnica]);
+assert.deepEqual(imprimirCapturado(unNodo, "imprimirAlRevesIterativo"), [atencionUnica]);
+
 const listaGrande = new ListaEnlazada();
 for (let indice = 0; indice < 100000; indice += 1) {
     listaGrande.agregarAlFinal({ costo: 1 });

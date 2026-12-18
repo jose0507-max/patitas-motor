@@ -24,6 +24,24 @@ termina con código de error si alguna comprobación falla.
 También se conservan ejemplos específicos en `pruebas/`, como
 `node pruebas/lista_recursiva.js` y `node pruebas/catalogo.js`.
 
+## Versiones y entrega
+
+El historial Git conserva los hitos en orden:
+
+| Versión | Hito | Evidencia |
+|---|---|---|
+| v0.1 | Lista enlazada e historiales clínicos | Tag Git `v0.1` |
+| v0.2 | Colas, urgencias, simulación y deshacer/rehacer | Tag Git `v0.2` |
+| v1.0 | Catálogo recursivo, integración final y pruebas | Tag Git `v1.0` |
+
+El archivo `patitas-motor-v1.0.zip` contiene el proyecto ejecutable completo
+(código, pruebas, README y bitácora), sin incluir metadatos internos de Git.
+Para regenerar el ZIP desde la raíz, ejecuta:
+
+```bash
+zip -r patitas-motor-v1.0.zip README.md bitacora.md demo.js src pruebas
+```
+
 ## Organización
 
 ```text
@@ -45,6 +63,7 @@ src/
 pruebas/
   todo.js
 bitacora.md
+patitas-motor-v1.0.zip
 ```
 
 ## Estructuras en Patitas

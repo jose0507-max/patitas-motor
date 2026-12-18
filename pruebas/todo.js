@@ -48,6 +48,50 @@ probar("ListaEnlazada: inserción, búsqueda y lista vacía", () => {
     assert.equal(lista.tamanio, 1);
 });
 
+probar("ListaEnlazada: casos borde y comparación con arreglo", () => {
+    const lista = new ListaEnlazada();
+    const arreglo = [];
+    const comparar = (etapa) => {
+        assert.deepEqual(lista.aArreglo(), arreglo, etapa);
+        const recorrido = [];
+        lista.recorrer((dato) => recorrido.push(dato));
+        assert.deepEqual(recorrido, arreglo, `recorrido tras ${etapa}`);
+        assert.equal(lista.tamanio, arreglo.length, `tamaño tras ${etapa}`);
+        assert.equal(lista.cabeza?.dato ?? null, arreglo[0] ?? null, `cabeza tras ${etapa}`);
+        assert.equal(
+            lista.cola?.dato ?? null,
+            arreglo[arreglo.length - 1] ?? null,
+            `cola tras ${etapa}`,
+        );
+    };
+
+    comparar("lista vacía");
+    assert.equal(lista.eliminar(() => true), null);
+
+    lista.agregarAlFinal("único");
+    arreglo.push("único");
+    comparar("un nodo");
+    assert.equal(lista.buscar((dato) => dato === "único"), "único");
+    assert.equal(lista.eliminarEn(0), "único");
+    arreglo.splice(0, 1);
+    comparar("eliminar el único nodo");
+
+    lista.agregarAlInicio("B");
+    arreglo.unshift("B");
+    lista.agregarAlFinal("C");
+    arreglo.push("C");
+    lista.agregarAlInicio("A");
+    arreglo.unshift("A");
+    comparar("insertar en inicio y final");
+
+    assert.equal(lista.eliminarEn(0), arreglo.shift());
+    comparar("eliminar cabeza");
+    assert.equal(lista.eliminarEn(lista.tamanio - 1), arreglo.pop());
+    comparar("eliminar cola y dejar un nodo");
+    assert.equal(lista.eliminarEn(0), arreglo.pop());
+    comparar("volver a vaciar");
+});
+
 probar("Cola: orden FIFO y operaciones en vacío", () => {
     const cola = new Cola();
     assert.equal(cola.verFrente(), null);

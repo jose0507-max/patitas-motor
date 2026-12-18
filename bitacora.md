@@ -470,6 +470,38 @@ son A -> B -> C, primero se llama A, luego B, luego C; al volver, se imprime C,
 B y A. La pila de llamadas conserva los nodos pendientes, así que no hace falta
 un arreglo ni una pila explícita en imprimirAlReves().
 
+TRAZA DE imprimirAlReves() CON TRES NODOS
+
+La llamada base es el nodo null: no imprime y devuelve el control. Las llamadas
+pendientes imprimen el dato durante el retorno.
+
+Paso  Pila de llamadas (fondo -> tope)  Acción
+1     imprimir(A)                       Llama imprimir(B)
+2     A -> imprimir(B)                  Llama imprimir(C)
+3     A -> B -> imprimir(C)             Llama imprimir(null)
+4     A -> B -> C -> imprimir(null)     Caso base: retorna sin imprimir
+5     A -> B -> C                       Imprime C; retorna
+6     A -> B                            Imprime B; retorna
+7     A                                 Imprime A; termina
+
+COMPARACIÓN DE CASOS BORDE: LISTA ENLAZADA VS ARREGLO
+
+Las pruebas aplican las mismas inserciones y eliminaciones a ListaEnlazada y a
+un arreglo nativo. Después de cada paso comparan el recorrido, el tamaño, cabeza
+y cola contra el arreglo; para el arreglo, cabeza y cola son sus extremos.
+
+Caso / operación                       Lista enlazada     Arreglo          Resultado
+Vacía                                   []                 []               Coinciden
+Agregar el único elemento               [único]            [único]          Coinciden
+Eliminar el único (índice 0)            []                 []               Coinciden
+Agregar A al inicio y B/C en extremos  [A, B, C]          [A, B, C]        Coinciden
+Eliminar cabeza                         [B, C]             [B, C]           Coinciden
+Eliminar cola                           [B]                [B]              Coinciden
+Eliminar el único restante              []                 []               Coinciden
+
+`node pruebas/todo.js` reproduce esta comparación y falla con código de salida
+distinto de cero si cualquier recorrido, extremo o tamaño difiere.
+
 MEDICIÓN CON 100.000 ATENCIONES
 
 Se generó una lista de 100.000 nodos y se ejecutó tamanioRecursivo(). Node.js
