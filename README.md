@@ -49,6 +49,13 @@ pruebas/lista.js
 pruebas/editor.js
   Comprueba las operaciones de pila y la traza de deshacer/rehacer.
 
+src/catalogo.js
+  Catálogo original y ampliado, con funciones recursivas para contar, listar
+  y calcular la profundidad.
+
+pruebas/catalogo.js
+  Verifica el conteo, la profundidad y la sangría del catálogo anidado.
+
 bitacora.md
   Diagramas y explicación de las referencias.
 
@@ -84,6 +91,13 @@ DESHACER Y REHACER
 
 Ejecutar `node pruebas/editor.js` para probar la pila LIFO y las acciones
 reversibles del historial clínico.
+
+CATÁLOGO RECURSIVO
+
+Ejecutar `node src/catalogo.js` para ver el catálogo original y la versión con
+Oftalmología. El mismo código recursivo cuenta los servicios, imprime los
+niveles y calcula la profundidad. Ejecutar `node pruebas/catalogo.js` para
+verificar ambos tamaños y la sangría.
 
 MOTOR V0.2
 

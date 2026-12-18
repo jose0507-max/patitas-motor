@@ -354,3 +354,57 @@ VALIDACIÓN V0.2
 `node src/simulacion.js` muestra llegadas, inicios, finales, esperas, promedios
 y los historiales finales. `node pruebas/simulacion.js` comprueba las siete
 atenciones, el registro corregido y la llamada segura con las colas vacías.
+
+MINIRETO 9: CATÁLOGO RECURSIVO
+
+DISEÑO ANTES DE PROGRAMAR
+
+contarServicios(categoria)
+  Caso base implícito: si subcategorias está vacía, el for...of no realiza
+  llamadas y la función devuelve los servicios propios de la categoría.
+  Reducción: llamar contarServicios para cada subcategoría, que es un catálogo
+  más pequeño que el actual.
+  Combinación: sumar servicios.length de esta categoría y los subtotales
+  recibidos de sus subcategorías.
+
+listarCatalogo(categoria, nivel)
+  Caso base implícito: si subcategorias está vacía, se imprimen la categoría y
+  sus servicios y el for...of termina sin más llamadas.
+  Reducción: recorrer cada subcategoría con nivel + 1.
+  Combinación: imprimir primero esta categoría y sus servicios; después,
+  imprimir en orden cada subcategoría. La sangría se calcula con
+  " ".repeat(nivel * 2).
+
+profundidad(categoria)
+  Caso base: sin subcategorías, la profundidad de esta categoría es 1.
+  Reducción: calcular recursivamente la profundidad de cada subcategoría.
+  Combinación: tomar la profundidad máxima de las hijas y sumar 1 para contar
+  el nivel actual. Si no hay hijas, se devuelve el caso base.
+
+TRAZA DE contarServicios(Cirugías)
+
+La categoría Cirugías no tiene servicios propios y contiene dos hijas. La pila
+guarda la llamada que está pendiente mientras se calcula una subcategoría.
+
+Paso  Pila de llamadas (fondo -> tope)        Cálculo / retorno
+1     contarServicios(Cirugías)                total propio = 0; llama Esterilización
+2     Cirugías -> Esterilización               Esterilización tiene 2 servicios y 0 hijas; retorna 2
+3     Cirugías                                 acumula 0 + 2 = 2; llama Limpieza dental
+4     Cirugías -> Limpieza dental              Limpieza dental tiene 1 servicio y 0 hijas; retorna 1
+5     Cirugías                                 combina 0 + 2 + 1 y retorna 3
+
+Las dos llamadas hijas ocurren una después de la otra; no quedan simultáneamente
+en la pila. Al regresar una llamada, su resultado se suma en la categoría que
+la llamó. El caso sin subcategorías termina cada rama.
+
+RESULTADOS DEL CATÁLOGO
+
+El catálogo original tiene 9 servicios y profundidad 3: Patitas, categoría y
+subcategoría. Se agrega Oftalmología debajo de Especializada, con el servicio
+Evaluación oftalmológica de $120000. Sin modificar las funciones recursivas,
+el catálogo ampliado tiene 10 servicios y profundidad 4.
+
+`listarCatalogo` imprime el nombre de cada categoría y sus servicios con una
+sangría de dos espacios por nivel; cada precio aparece junto al servicio.
+`node pruebas/catalogo.js` comprueba los conteos 9 y 10, las profundidades 3 y
+4 y la jerarquía impresa.
