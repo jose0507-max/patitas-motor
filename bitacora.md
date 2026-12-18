@@ -136,3 +136,55 @@ Al eliminar el último nodo hay que hacer dos cosas:
 
 La única forma de encontrar el penúltimo es partir desde cabeza y avanzar hasta
 el nodo cuyo siguiente sea la cola. Eso recorre n
+
+MINIRETO 4: RECEPCIÓN DE URGENCIAS Y GENERALES
+
+Se simula una mañana con un solo consultorio. Las duraciones son minutos de
+atención; una atención ya iniciada no se interrumpe. La cola de urgencias tiene
+prioridad sobre la general cuando el consultorio queda libre, y cada cola
+conserva el orden de llegada. No se puede llamar a una mascota antes de que
+llegue.
+
+DATOS DEL EJEMPLO
+
+Mascota  Tipo       Llegada  Duración
+Nala     urgencia   08:00    20 min
+Milo     general    08:05    30 min
+Luna     urgencia   08:10    15 min
+Toby     general    08:15    20 min
+Kira     urgencia   08:25    10 min
+Coco     general    08:30    25 min
+
+CÁLCULO MANUAL DEL ORDEN Y LAS HORAS DE INICIO
+
+08:00 Nala llega y comienza inmediatamente; termina a las 08:20.
+08:05 Milo llega mientras Nala está en atención y espera en generales.
+08:10 Luna llega mientras Nala está en atención y espera en urgencias.
+08:15 Toby llega y se ubica detrás de Milo en generales.
+08:20 Queda libre el consultorio. Luna ya llegó, así que urgencias tiene
+      prioridad sobre Milo y Luna comienza; termina a las 08:35.
+08:25 Kira llega y espera en urgencias.
+08:30 Coco llega y se ubica detrás de Milo y Toby en generales.
+08:35 Kira tiene prioridad y comienza; termina a las 08:45.
+08:45 No quedan urgencias; Milo comienza y termina a las 09:15.
+09:15 Toby comienza y termina a las 09:35.
+09:35 Coco comienza y termina a las 10:00.
+
+RESULTADOS Y ESPERA
+
+Orden  Mascota  Tipo       Llegada  Inicio  Espera
+1      Nala     urgencia   08:00    08:00   0 min
+2      Luna     urgencia   08:10    08:20   10 min
+3      Kira     urgencia   08:25    08:35   10 min
+4      Milo     general    08:05    08:45   40 min
+5      Toby     general    08:15    09:15   60 min
+6      Coco     general    08:30    09:35   65 min
+
+Promedio de urgencias = (0 + 10 + 10) / 3 = 6,67 minutos.
+Promedio de generales = (40 + 60 + 65) / 3 = 55 minutos.
+
+COMPARACIÓN CON EL PROGRAMA
+
+Al ejecutar `node src/simulacion.js`, el orden, las horas de inicio, las
+esperas y ambos promedios coinciden con el cálculo manual. No se observó una
+discrepancia que requiriera documentar síntoma, hipótesis y corrección.

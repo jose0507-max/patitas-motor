@@ -57,3 +57,10 @@ eliminarUltimo()                     O(n)  Hay que recorrer la lista para llegar
 registrarAtencion(mascota, atencion) O(1)  Buscar o crear la lista en el Map es O(1) promedio y agregarAlFinal es O(1).
 recorrerTodo(visitar)                O(m + n)  Visita las m mascotas del Map y las n atenciones en total.
 tamanio (por mascota)                O(1)  El contador ya está calculado en cada lista.
+
+SIMULACIÓN DE RECEPCIÓN
+
+Desde la raíz, ejecutar `node src/simulacion.js` para ver las llegadas,
+atenciones, esperas y promedios de urgencias y generales. El script usa dos
+instancias de Cola, definidas en `src/Recepcion.js`, y registra las llegadas
+conforme avanza el reloj; solo se atiende a mascotas que ya llegaron.
