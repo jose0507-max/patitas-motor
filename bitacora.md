@@ -137,6 +137,82 @@ Al eliminar el último nodo hay que hacer dos cosas:
 La única forma de encontrar el penúltimo es partir desde cabeza y avanzar hasta
 el nodo cuyo siguiente sea la cola. Eso recorre n
 
+COMPARACIÓN DE COLA VS ARREGLO (PUSH / SHIFT) CON 100.000 TURNOS
+
+Para evaluar el rendimiento real de la cola implementada sobre ListaEnlazada
+(src/Cola.js) frente a un arreglo nativo de JavaScript usando push() y shift(),
+se midió en pruebas/comparativa_cola.js (Node.js v22.22.1) el tiempo de encolar
+y luego desencolar 100.000 objetos Turno en ambas estructuras, tras un breve
+calentamiento del motor V8.
+
+RESULTADOS MEDIDOS (100.000 TURNOS)
+
+Implementación         Encolar      Desencolar   Total        Complejidad
+Cola (ListaEnlazada)   2.71 ms      2.28 ms      4.99 ms      O(1) encolar / O(1) desencolar
+Arreglo (push/shift)   3.79 ms      533.03 ms    536.82 ms    O(1) amort. push / O(n) shift
+
+Diferencia observada:
+  - Desencolar: Array.shift() tardó 234.0x más que Cola.desencolar().
+  - Total: el arreglo tardó 107.6x más que Cola.
+
+COMPLEJIDAD POR OPERACIÓN EN AMBAS IMPLEMENTACIONES
+
+Sea n la cantidad de turnos almacenados actualmente en la cola:
+
+Operación              Cola (ListaEnlazada)   Arreglo (push / shift)
+Encolar                encolar(dato): O(1)    push(dato): O(1) amortizado (O(n) al redimensionar)
+Desencolar             desencolar(): O(1)     shift(): O(n)
+Ver frente             verFrente(): O(1)      arreglo[0]: O(1)
+Consultar tamaño       tamanioCola(): O(1)    arreglo.length: O(1)
+Encolar y vaciar n     O(n)                   O(n^2)
+
+POR QUÉ EXISTE ESTA DIFERENCIA
+
+- Estructura en memoria:
+  Un arreglo guarda sus elementos en posiciones contiguas indexadas desde 0.
+  Al usar push(), el nuevo turno se coloca al final (casi siempre O(1), salvo
+  cuando V8 debe reservar un bloque más grande y copiar los elementos). En
+  cambio, al usar shift() para sacar el índice 0, todos los elementos desde el
+  índice 1 hasta n - 1 deben desplazarse una posición hacia la izquierda (o
+  reacomodarse en el respaldo interno), haciendo que cada extracción cueste
+  O(n). Al vaciar 100.000 turnos, las operaciones suman n + (n-1) + ... + 1,
+  es decir, O(n^2).
+
+- Referencias en ListaEnlazada:
+  Cola mantiene dos punteros directos: cabeza (primer turno) y cola (último
+  turno). encolar() conecta el nuevo nodo al final mediante cola.siguiente y
+  mueve cola en O(1) sin mover los nodos anteriores. desencolar() (via
+  eliminarPrimero()) solo avanza cabeza = cabeza.siguiente y reduce tamanio en
+  O(1), dejando intactos los demás nodos en memoria. Por eso encolar y vaciar
+  100.000 turnos escala de forma lineal O(n).
+
+ANÁLISIS DE LOS RESULTADOS
+
+1. Encolar (encolar vs push):
+   Ambas operaciones tienen tiempos muy cercanos (~2.71 ms vs ~3.79 ms).
+   Cola.encolar() llama a agregarAlFinal(), que enlaza el nuevo nodo usando la
+   referencia cola en O(1). Array.push() agrega al final del arreglo en O(1)
+   amortizado. Para 100.000 inserciones, ambas escalan de forma lineal O(n).
+
+2. Desencolar (desencolar vs shift):
+   Aquí se produce casi toda la diferencia de rendimiento:
+   - Cola.desencolar() llama a eliminarPrimero(), que solo lee cabeza.dato y
+     reasigna cabeza = cabeza.siguiente. No depende del tamaño de la cola: es
+     O(1) por operación, así que desencolar 100.000 turnos es O(n) (2.28 ms).
+   - Array.shift() retira el primer elemento (índice 0), lo que obliga a
+     desplazar o reacomodar los elementos restantes en cada extracción. Cada
+     llamada cuesta O(n) en el tamaño actual de la cola, por lo que vaciar
+     100.000 elementos uno por uno resulta en O(n^2) en total (533.03 ms).
+
+3. Conclusión práctica:
+   Aunque un arreglo con push y shift es sencillo para colecciones pequeñas,
+   degrada cuadráticamente al crecer el volumen de turnos. Una Cola basada en
+   ListaEnlazada con referencias a cabeza y cola mantiene tiempos constantes O(1)
+   tanto al recibir turnos como al atenderlos.
+
+Cómo reproducir la medición desde la raíz del proyecto:
+  node pruebas/comparativa_cola.js
+
 MINIRETO 4: RECEPCIÓN DE URGENCIAS Y GENERALES
 
 Se simula una mañana con un solo consultorio. Las duraciones son minutos de
