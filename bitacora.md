@@ -446,3 +446,61 @@ PRUEBAS
 `node pruebas/catalogo.js` verifica búsquedas en nivel cercano y profundo,
 servicio inexistente, retorno temprano, ruta de Gata, precio del paquete,
 rango con cinco resultados y categorías vacías.
+
+MINIRETO 11: OPERACIONES RECURSIVAS SOBRE LISTA ENLAZADA
+
+RESULTADOS CON LOS HISTORIALES
+
+Se compararon las operaciones para Lola, Toby y Mía:
+
+Mascota  Atenciones  Tamaño iterativo/recursivo  Costo iterativo/recursivo
+Lola     3           3 / 3                       275.000 / 275.000
+Toby     2           2 / 2                        95.000 / 95.000
+Mía      3           3 / 3                       250.000 / 250.000
+
+La búsqueda iterativa y la recursiva encontraron el mismo objeto o devolvieron
+null para un motivo inexistente. Las dos impresiones inversas produjeron las
+atenciones en orden más reciente a más antigua.
+
+POR QUÉ LA PILA DE LLAMADAS IMPRIME AL REVÉS
+
+La versión recursiva avanza por siguiente hasta llegar a null sin imprimir.
+Cuando las llamadas regresan, cada una imprime su nodo pendiente. Si los nodos
+son A -> B -> C, primero se llama A, luego B, luego C; al volver, se imprime C,
+B y A. La pila de llamadas conserva los nodos pendientes, así que no hace falta
+un arreglo ni una pila explícita en imprimirAlReves().
+
+MEDICIÓN CON 100.000 ATENCIONES
+
+Se generó una lista de 100.000 nodos y se ejecutó tamanioRecursivo(). Node.js
+22.22.1 lanzó `RangeError: Maximum call stack size exceeded`; la prueba captura
+ese error esperado y continúa. Cada llamada recursiva ocupa un marco de pila
+hasta que termine la llamada siguiente. La profundidad requerida crece con n,
+por eso el uso de memoria adicional es O(n) y el límite de llamadas del motor
+se excede antes de completar 100.000 nodos. La versión iterativa de tamaño usa
+el contador mantenido por la lista en O(1).
+
+COMPLEJIDAD DE TIEMPO Y MEMORIA
+
+Operación             Iterativa (tiempo / memoria)  Recursiva (tiempo / memoria)
+tamaño                O(1) / O(1), contador guardado O(n) / O(n), pila de llamadas
+costo total           O(n) / O(1)                    O(n) / O(n), pila de llamadas
+búsqueda              O(n) / O(1)                    O(n) / O(n), pila de llamadas
+imprimir al revés     O(n) / O(n), arreglo auxiliar  O(n) / O(n), pila de llamadas
+
+DECISIÓN PARA EL MOTOR
+
+- Tamaño: se conserva como oficial el contador lista.tamanio, actualizado en
+  cada inserción/eliminación. Consultarlo cuesta O(1); la recursión cuesta O(n)
+  y puede desbordar la pila.
+- Costo total: se usa costoTotal(), iterativo, porque recorre una vez y usa
+  memoria auxiliar O(1). costoTotalRecursivo() queda para comparar y aprender.
+- Búsqueda: se conserva buscar(), iterativa, porque también es O(n) en tiempo
+  pero O(1) en memoria; buscarRecursivo() usa O(n) de pila.
+- Orden inverso: se usa imprimirAlRevesIterativo(), con un arreglo auxiliar,
+  para evitar el límite de recursión en el motor. imprimirAlReves() queda como
+  demostración recursiva; no usa arreglos ni pilas explícitas.
+
+`node pruebas/lista_recursiva.js` repite las comparaciones de Lola, Toby y Mía,
+verifica una lista vacía y registra el RangeError reproducible con 100.000
+nodos.

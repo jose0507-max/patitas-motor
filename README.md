@@ -28,7 +28,8 @@ src/Nodo.js
   Nodo con dato y referencia siguiente.
 
 src/ListaEnlazada.js
-  Lista con cabeza, cola, tamaño, inserciones O(1) y recorrido.
+  Lista con cabeza, cola, tamaño, inserciones O(1), recorrido y operaciones
+  iterativas/recursivas de historial.
 
 src/RegistroClinico.js
   Registro con un Map: clave = nombre de la mascota, valor = su ListaEnlazada.
@@ -48,6 +49,9 @@ pruebas/lista.js
 
 pruebas/editor.js
   Comprueba las operaciones de pila y la traza de deshacer/rehacer.
+
+pruebas/lista_recursiva.js
+  Compara las versiones iterativas y recursivas, incluido el límite de pila.
 
 src/catalogo.js
   Catálogo original y ampliado, con funciones recursivas para contar, listar
@@ -91,6 +95,12 @@ DESHACER Y REHACER
 
 Ejecutar `node pruebas/editor.js` para probar la pila LIFO y las acciones
 reversibles del historial clínico.
+
+OPERACIONES RECURSIVAS DE LA LISTA
+
+Ejecutar `node pruebas/lista_recursiva.js` para comparar tamaño, costo,
+búsqueda e impresión inversa con Lola, Toby y Mía. La prueba también genera
+100.000 nodos y captura el RangeError de la medición recursiva.
 
 CATÁLOGO RECURSIVO
 

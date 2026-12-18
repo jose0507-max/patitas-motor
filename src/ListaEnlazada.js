@@ -78,6 +78,79 @@ class ListaEnlazada {
     return nodo === null ? null : nodo.dato;
   }
 
+  tamanioRecursivo() {
+    return this._contarDesde(this.cabeza);
+  }
+
+  costoTotal() {
+    let total = 0;
+    let actual = this.cabeza;
+    while (actual !== null) {
+      total += actual.dato.costo;
+      actual = actual.siguiente;
+    }
+    return total;
+  }
+
+  costoTotalRecursivo() {
+    return this._sumarCostosDesde(this.cabeza);
+  }
+
+  buscarRecursivo(condicion) {
+    if (typeof condicion !== "function") {
+      throw new TypeError("La condición de búsqueda debe ser una función.");
+    }
+    return this._buscarDesde(this.cabeza, condicion);
+  }
+
+  imprimirAlReves() {
+    this._imprimirAlRevesDesde(this.cabeza);
+  }
+
+  imprimirAlRevesIterativo() {
+    const pila = [];
+    let actual = this.cabeza;
+    while (actual !== null) {
+      pila.push(actual.dato);
+      actual = actual.siguiente;
+    }
+    while (pila.length > 0) {
+      console.log(pila.pop());
+    }
+  }
+
+  _contarDesde(nodo) {
+    if (nodo === null) {
+      return 0;
+    }
+    return 1 + this._contarDesde(nodo.siguiente);
+  }
+
+  _sumarCostosDesde(nodo) {
+    if (nodo === null) {
+      return 0;
+    }
+    return nodo.dato.costo + this._sumarCostosDesde(nodo.siguiente);
+  }
+
+  _buscarDesde(nodo, condicion) {
+    if (nodo === null) {
+      return null;
+    }
+    if (condicion(nodo.dato)) {
+      return nodo.dato;
+    }
+    return this._buscarDesde(nodo.siguiente, condicion);
+  }
+
+  _imprimirAlRevesDesde(nodo) {
+    if (nodo === null) {
+      return;
+    }
+    this._imprimirAlRevesDesde(nodo.siguiente);
+    console.log(nodo.dato);
+  }
+
   insertarDespuesDe(condicion, dato) {
     const referencia = this.buscarNodo(condicion);
 
