@@ -97,7 +97,9 @@ CATÁLOGO RECURSIVO
 Ejecutar `node src/catalogo.js` para ver el catálogo original y la versión con
 Oftalmología. El mismo código recursivo cuenta los servicios, imprime los
 niveles y calcula la profundidad. Ejecutar `node pruebas/catalogo.js` para
-verificar ambos tamaños y la sangría.
+verificar ambos tamaños, la sangría, las búsquedas, rutas, paquetes y rangos.
+Las búsquedas devuelven el primer resultado; los límites de `serviciosEnRango`
+son estrictos (no incluyen min ni max).
 
 MOTOR V0.2
 

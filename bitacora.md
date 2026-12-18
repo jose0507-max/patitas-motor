@@ -408,3 +408,41 @@ el catálogo ampliado tiene 10 servicios y profundidad 4.
 sangría de dos espacios por nivel; cada precio aparece junto al servicio.
 `node pruebas/catalogo.js` comprueba los conteos 9 y 10, las profundidades 3 y
 4 y la jerarquía impresa.
+
+MINIRETO 10: BÚSQUEDAS, RUTAS Y PAQUETES
+
+buscarServicio recorre primero los servicios de la categoría actual. Si
+encuentra el nombre, lo devuelve inmediatamente; si no, busca una subcategoría
+por vez y retorna el primer resultado distinto de null. Si agota el árbol,
+devuelve null. Así no sigue recorriendo ramas después del hallazgo.
+
+rutaDeServicio usa una función auxiliar que lleva la ruta de categorías hasta
+el punto actual. Al encontrar el servicio, devuelve una copia de esa ruta con
+el nombre del servicio añadido. Si no está en la rama, retorna null y prueba
+la siguiente subcategoría.
+
+precioPaquete separa dos operaciones: sumarPrecios recorre el árbol y suma
+todos los precios sin descuentos; precioPaquete aplica el 10 % una sola vez
+al total. Para Cirugías, 280.000 + 350.000 + 150.000 = 780.000; el paquete
+cuesta 780.000 × 0,9 = 702.000.
+
+serviciosEnRango filtra los servicios de la categoría actual y combina esa
+lista con las listas recursivas de cada subcategoría. Los límites son
+estrictos: precio > min y precio < max. Por eso el servicio de $150.000 no
+entra en el rango (80.000, 150.000), y el resultado contiene cinco servicios.
+
+ERROR COMÚN: DESCONTAR EN CADA LLAMADA
+
+Si la recursión aplica el 10 % al subtotal de cada categoría, primero descuenta
+en Esterilización: 630.000 × 0,9 = 567.000; y en Limpieza dental:
+150.000 × 0,9 = 135.000. Cirugías suma esos resultados (702.000) y vuelve a
+descontar el 10 %: 702.000 × 0,9 = 631.800. Es incorrecto porque el descuento
+se aplicó dos veces a los importes de las subcategorías. Se debe sumar el total
+sin descuentos (780.000) y aplicar una única vez el descuento final, que da
+702.000.
+
+PRUEBAS
+
+`node pruebas/catalogo.js` verifica búsquedas en nivel cercano y profundo,
+servicio inexistente, retorno temprano, ruta de Gata, precio del paquete,
+rango con cinco resultados y categorías vacías.
